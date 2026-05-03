@@ -22,9 +22,18 @@ export async function exportCloneJob(id) {
 }
 
 async function parseResponse(response) {
-  const data = await response.json()
+  const contentType = response.headers.get('content-type') || ''
+  const data = contentType.includes('application/json')
+    ? await response.json()
+    : null
+
   if (!response.ok) {
-    throw new Error(data.error || 'Erro inesperado na API.')
+    throw new Error(data?.error || `Erro inesperado na API (${response.status}).`)
   }
+
+  if (!data) {
+    throw new Error('A API retornou uma resposta inválida.')
+  }
+
   return data
 }

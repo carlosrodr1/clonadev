@@ -210,8 +210,9 @@ export default function App() {
   useEffect(() => {
     listCloneJobs()
       .then(({ jobs: initialJobs }) => {
-        setJobs(initialJobs)
-        setActiveJob(initialJobs[0] || null)
+        const safeJobs = Array.isArray(initialJobs) ? initialJobs : []
+        setJobs(safeJobs)
+        setActiveJob(safeJobs[0] || null)
         setStatus('Pronto para iluminar')
       })
       .catch((error) => setStatus(error.message))
@@ -233,7 +234,8 @@ export default function App() {
 
     try {
       const { job } = await createCloneJob(form)
-      setJobs((current) => [job, ...current.filter((item) => item.id !== job.id)].slice(0, 6))
+      if (!job) throw new Error('A API não retornou um projeto válido.')
+      setJobs((current) => [job, ...(Array.isArray(current) ? current : []).filter((item) => item.id !== job.id)].slice(0, 6))
       setActiveJob(job)
       setStatus('Interface pronta para edição')
       document.querySelector('#studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -298,18 +300,18 @@ export default function App() {
               >
                 <img
                   className="user-pic"
-                  src={user.picture}
-                  alt={user.name}
+                  src={user.picture || '/logo-lumex29.png'}
+                  alt={user.name || 'Usuário'}
                   referrerPolicy="no-referrer"
                 />
-                <span className="user-first-name">{user.name.split(' ')[0]}</span>
+                <span className="user-first-name">{(user.name || 'Usuário').split(' ')[0]}</span>
                 <span className="user-chevron" aria-hidden="true">▾</span>
               </button>
               {userMenuOpen && (
                 <div className="user-dropdown" role="menu">
                   <div className="user-dropdown-info">
-                    <strong>{user.name}</strong>
-                    <small>{user.email}</small>
+                    <strong>{user.name || 'Usuário'}</strong>
+                    <small>{user.email || ''}</small>
                   </div>
                   <a className="user-dropdown-item" href="#studio" role="menuitem" onClick={() => setUserMenuOpen(false)}>
                     Meu Studio
@@ -595,7 +597,7 @@ export default function App() {
         </div>
 
         <div className="project-row">
-          {jobs.map((job) => (
+          {(Array.isArray(jobs) ? jobs : []).map((job) => (
             <button
               className={`project-card ${activeJob?.id === job.id ? 'selected' : ''}`}
               key={job.id}

@@ -18,7 +18,7 @@ router.post('/google', async (req, res) => {
     if (!access_token) return res.status(400).json({ error: 'access_token obrigatório' })
 
     const googleUser = await verifyGoogleAccessToken(access_token)
-    const user = findOrCreateUser(googleUser)
+    const user = await findOrCreateUser(googleUser)
     const token = signToken(user)
 
     res.cookie('token', token, COOKIE_OPTIONS)
