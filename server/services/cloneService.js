@@ -1,77 +1,51 @@
-const jobs = new Map()
+import supabase from '../lib/supabase.js'
 
-const defaultJobs = [
-  seedJob('https://uxpilot.ai/', 'React + Tailwind', 'completed'),
-  seedJob('https://dashboard.example.com/', 'Next.js', 'completed'),
-  seedJob('https://pricing.example.com/', 'HTML/CSS', 'completed'),
-]
+// ── Listagem ──────────────────────────────────────────────
+export async function listCloneJobs(userId = null) {
+  let query = supabase
+    .from('clone_jobs')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(20)
 
-defaultJobs.forEach((job) => jobs.set(job.id, job))
+  query = userId ? query.eq('user_id', userId) : query.is('user_id', null)
 
-export function listCloneJobs() {
-  return [...jobs.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  const { data, error } = await query
+  if (error) throw new Error(error.message)
+  return data.map(mapJob)
 }
 
-export function getCloneJob(id) {
-  return jobs.get(id)
+// ── Busca por ID ──────────────────────────────────────────
+export async function getCloneJob(id) {
+  const { data, error } = await supabase
+    .from('clone_jobs')
+    .select('*')
+    .eq('id', id)
+    .single()
+
+  if (error) return null
+  return mapJob(data)
 }
 
-export function createCloneJob(payload = {}) {
+// ── Criação ───────────────────────────────────────────────
+export async function createCloneJob(payload = {}, userId = null) {
   const url = normalizeUrl(payload.url)
   const framework = payload.framework || 'React + Tailwind'
-  const depth = payload.depth || 'Pagina + assets'
+  const depth = payload.depth || 'Página + assets'
   const fidelity = Number(payload.fidelity || 4)
-  const job = buildJob({ url, framework, depth, fidelity, status: 'completed' })
-
-  jobs.set(job.id, job)
-  return job
-}
-
-export function exportCloneJob(id) {
-  const job = jobs.get(id)
-  if (!job) return null
-
-  return {
-    id: `export_${job.id}`,
-    jobId: job.id,
-    framework: job.framework,
-    files: [
-      'package.json',
-      'src/App.jsx',
-      'src/components/Hero.jsx',
-      'src/components/Navbar.jsx',
-      'src/styles/tokens.css',
-    ],
-    status: 'ready',
-    createdAt: new Date().toISOString(),
-  }
-}
-
-function seedJob(url, framework, status) {
-  return buildJob({
-    url,
-    framework,
-    depth: 'Pagina + assets',
-    fidelity: 4,
-    status,
-  })
-}
-
-function buildJob({ url, framework, depth, fidelity, status }) {
   const hostname = new URL(url).hostname.replace(/^www\./, '')
   const score = Math.min(98, 78 + fidelity * 4)
 
-  return {
-    id: crypto.randomUUID(),
+  const row = {
+    user_id: userId,
     url,
     hostname,
     name: hostname,
     framework,
     depth,
     fidelity,
-    status,
+    status: 'completed',
     progress: 100,
-    createdAt: new Date().toISOString(),
     analysis: {
       sections: bounded(hostname.length, 6, 12),
       components: bounded(hostname.length * 3, 22, 48),
@@ -83,8 +57,71 @@ function buildJob({ url, framework, depth, fidelity, status }) {
       { key: 'capture', label: 'Captura', status: 'done' },
       { key: 'layout', label: 'Layout', status: 'done' },
       { key: 'components', label: 'Componentes', status: 'done' },
-      { key: 'code', label: 'Codigo', status: 'done' },
+      { key: 'code', label: 'Código', status: 'done' },
     ],
+  }
+
+  const { data, error } = await supabase
+    .from('clone_jobs')
+    .insert(row)
+    .select()
+    .single()
+
+  if (error) throw new Error(error.message)
+  return mapJob(data)
+}
+
+// ── Export ────────────────────────────────────────────────
+export async function exportCloneJob(id) {
+  const { data: job, error: jobError } = await supabase
+    .from('clone_jobs')
+    .select('framework')
+    .eq('id', id)
+    .single()
+
+  if (jobError || !job) return null
+
+  const files = [
+    'package.json',
+    'src/App.jsx',
+    'src/components/Hero.jsx',
+    'src/components/Navbar.jsx',
+    'src/styles/tokens.css',
+  ]
+
+  const { data, error } = await supabase
+    .from('exports')
+    .insert({ job_id: id, framework: job.framework, files, status: 'ready' })
+    .select()
+    .single()
+
+  if (error) throw new Error(error.message)
+
+  return {
+    id: data.id,
+    jobId: data.job_id,
+    framework: data.framework,
+    files: data.files,
+    status: data.status,
+    createdAt: data.created_at,
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────
+function mapJob(row) {
+  return {
+    id: row.id,
+    url: row.url,
+    hostname: row.hostname,
+    name: row.name,
+    framework: row.framework,
+    depth: row.depth,
+    fidelity: row.fidelity,
+    status: row.status,
+    progress: row.progress,
+    analysis: row.analysis,
+    pipeline: row.pipeline,
+    createdAt: row.created_at,
   }
 }
 

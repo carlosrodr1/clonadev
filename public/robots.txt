@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://clonepilot.com/sitemap.xml

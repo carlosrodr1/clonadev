@@ -2,10 +2,12 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import cookieParser from 'cookie-parser'
 import { rateLimit } from 'express-rate-limit'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import clonesRouter from './routes/clones.js'
+import authRouter from './routes/auth.js'
 import { env } from './config/env.js'
 import { requestLogger } from './middleware/requestLogger.js'
 
@@ -23,6 +25,7 @@ app.use(cors({
   credentials: true,
 }))
 app.use(express.json({ limit: '10mb' }))
+app.use(cookieParser())
 app.use(requestLogger)
 
 const apiLimiter = rateLimit({
@@ -34,6 +37,7 @@ const apiLimiter = rateLimit({
 })
 
 app.get('/api/health', (_, res) => res.json({ ok: true, app: 'clonepilot' }))
+app.use('/api/auth', authRouter)
 app.use('/api/clones', apiLimiter, clonesRouter)
 
 const distPath = path.resolve(__dirname, '..', 'dist')
