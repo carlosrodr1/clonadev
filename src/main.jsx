@@ -1,18 +1,78 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { GoogleOAuthProvider } from '@react-oauth/google'
-import { AuthProvider } from './context/AuthContext.jsx'
+import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google'
+import { AuthProvider, useAuth } from './context/AuthContext.jsx'
+import { loginWithGoogle } from './lib/auth.js'
 import App from './App.jsx'
 import './index.css'
 
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
 
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props)
+    this.state = { error: null }
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error }
+  }
+
+  componentDidCatch(error, info) {
+    console.error('Erro fatal no app:', error, info)
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <main className="app-fallback">
+          <img src="/logo-lumex29.png" alt="" />
+          <h1>Não foi possível carregar o LumeUX</h1>
+          <p>{this.state.error.message || 'Erro inesperado no frontend.'}</p>
+        </main>
+      )
+    }
+
+    return this.props.children
+  }
+}
+
+function GoogleEnabledApp() {
+  const { setUser } = useAuth()
+  const login = useGoogleLogin({
+    onSuccess: async ({ access_token }) => {
+      try {
+        const { user } = await loginWithGoogle(access_token)
+        setUser(user)
+      } catch (error) {
+        console.error('Erro no login:', error.message)
+      }
+    },
+    onError: () => console.error('Login cancelado ou falhou'),
+    scope: 'openid email profile',
+  })
+
+  return <App onGoogleLogin={login} googleAuthReady />
+}
+
+function Root() {
+  return (
+    <ErrorBoundary>
+      <AuthProvider>
+        {clientId ? (
+          <GoogleOAuthProvider clientId={clientId}>
+            <GoogleEnabledApp />
+          </GoogleOAuthProvider>
+        ) : (
+          <App googleAuthReady={false} />
+        )}
+      </AuthProvider>
+    </ErrorBoundary>
+  )
+}
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <GoogleOAuthProvider clientId={clientId}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </GoogleOAuthProvider>
+    <Root />
   </React.StrictMode>,
 )

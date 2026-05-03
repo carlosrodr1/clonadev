@@ -19,9 +19,8 @@ import {
   Upload,
   Wand2,
 } from 'lucide-react'
-import { useGoogleLogin } from '@react-oauth/google'
 import { useAuth } from './context/AuthContext.jsx'
-import { loginWithGoogle, logout } from './lib/auth.js'
+import { logout } from './lib/auth.js'
 import { createCloneJob, exportCloneJob, listCloneJobs } from './lib/api.js'
 
 const defaultForm = {
@@ -164,7 +163,7 @@ const faqs = [
   },
 ]
 
-export default function App() {
+export default function App({ onGoogleLogin, googleAuthReady = false }) {
   const { user, setUser, authLoading } = useAuth()
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const userMenuRef = useRef(null)
@@ -188,18 +187,14 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const googleLogin = useGoogleLogin({
-    onSuccess: async ({ access_token }) => {
-      try {
-        const { user: loggedUser } = await loginWithGoogle(access_token)
-        setUser(loggedUser)
-      } catch (err) {
-        console.error('Erro no login:', err.message)
-      }
-    },
-    onError: () => console.error('Login cancelado ou falhou'),
-    scope: 'openid email profile',
-  })
+  function requestGoogleLogin() {
+    if (!googleAuthReady || typeof onGoogleLogin !== 'function') {
+      setStatus('Login Google não configurado neste ambiente')
+      return
+    }
+
+    onGoogleLogin()
+  }
 
   async function handleLogout() {
     await logout()
@@ -324,8 +319,8 @@ export default function App() {
             </div>
           ) : (
             <div className="nav-actions">
-              <button className="nav-link" onClick={() => googleLogin()}>Entrar</button>
-              <button className="nav-cta" onClick={() => googleLogin()}>
+              <button className="nav-link" onClick={requestGoogleLogin}>Entrar</button>
+              <button className="nav-cta" onClick={requestGoogleLogin}>
                 Começar grátis
               </button>
             </div>
@@ -384,7 +379,7 @@ export default function App() {
           </form>
 
             {!user && (
-            <button className="google-login-btn" onClick={() => googleLogin()}>
+            <button className="google-login-btn" onClick={requestGoogleLogin}>
               <GoogleIcon />
               Entrar com Google — é grátis
             </button>
@@ -519,7 +514,7 @@ export default function App() {
               key={plan.name}
               plan={plan}
               billingCycle={billingCycle}
-              onSignup={() => user ? document.querySelector('#studio')?.scrollIntoView({ behavior: 'smooth' }) : googleLogin()}
+              onSignup={() => user ? document.querySelector('#studio')?.scrollIntoView({ behavior: 'smooth' }) : requestGoogleLogin()}
             />
           ))}
         </div>
@@ -638,7 +633,7 @@ export default function App() {
               type="button"
               onClick={() => user
                 ? document.querySelector('#studio')?.scrollIntoView({ behavior: 'smooth' })
-                : googleLogin()
+                : requestGoogleLogin()
               }
             >
               {user ? 'Abrir meu Studio' : 'Iluminar minha primeira referência'} <ArrowRight size={16} />
