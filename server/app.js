@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser'
 import { rateLimit } from 'express-rate-limit'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { existsSync } from 'node:fs'
 import clonesRouter from './routes/clones.js'
 import authRouter from './routes/auth.js'
 import { env } from './config/env.js'
@@ -44,6 +45,18 @@ const distPath = path.resolve(__dirname, '..', 'dist')
 app.use(express.static(distPath))
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api')) return next()
+
+  // rotas de blog servem o HTML pré-renderizado específico do blog
+  if (req.path.startsWith('/blog')) {
+    const blogSlug = resolve(distPath, 'blog', 'como-clonar-um-site-com-ia', 'index.html')
+    const blogIndex = resolve(distPath, 'blog', 'index.html')
+    const target = req.path === '/blog' || req.path === '/blog/'
+      ? (existsSync(blogIndex) ? blogIndex : blogSlug)
+      : (existsSync(blogSlug) ? blogSlug : blogIndex)
+
+    if (existsSync(target)) return res.sendFile(target)
+  }
+
   return res.sendFile(path.join(distPath, 'index.html'))
 })
 

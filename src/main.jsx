@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/react'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import { loginWithGoogle } from './lib/auth.js'
 import App from './App.jsx'
+import BlogPost from './BlogPost.jsx'
 import './index.css'
 
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
@@ -56,7 +57,17 @@ function GoogleEnabledApp() {
   return <App onGoogleLogin={login} googleAuthReady />
 }
 
+const isBlogPath = typeof window !== 'undefined' && window.location.pathname.startsWith('/blog')
+
 function Root() {
+  if (isBlogPath) {
+    return (
+      <ErrorBoundary>
+        <BlogPost />
+      </ErrorBoundary>
+    )
+  }
+
   return (
     <ErrorBoundary>
       <AuthProvider>
