@@ -1,6 +1,7 @@
 import React from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google'
+import { Analytics } from '@vercel/analytics/react'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import { loginWithGoogle } from './lib/auth.js'
 import App from './App.jsx'
@@ -74,7 +75,10 @@ function Root() {
 const rootElement = document.getElementById('root')
 const app = (
   <React.StrictMode>
-    <Root />
+    <>
+      <Root />
+      <Analytics />
+    </>
   </React.StrictMode>
 )
 
