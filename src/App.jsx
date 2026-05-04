@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   Code2,
   Copy,
+  X,
   Figma,
   FileCode2,
   Github,
@@ -24,7 +26,7 @@ import { logout } from './lib/auth.js'
 import { createCloneJob, exportCloneJob, listCloneJobs } from './lib/api.js'
 
 const defaultForm = {
-  url: 'https://uxpilot.ai/',
+  url: '',
   depth: 'Página + assets',
   framework: 'React + Tailwind',
   fidelity: 4,
@@ -73,22 +75,64 @@ const workflow = [
 
 const testimonials = [
   {
-    quote: 'O LumeUX transformou uma referência complexa em uma base React clara. Componentes separados, tokens organizados e zero gambiarra.',
+    quote: 'cara, eu fiz o clone de uma landing que levaria um dia inteiro em uns 15 minutos. entregou react com tailwind certinho, até os breakpoints. não acreditei.',
     name: 'Lucas Mendes',
-    role: 'Dev Freelancer',
-    initials: 'LM',
+    role: 'Dev Freelancer · SP',
+    avatar: 'https://i.pravatar.cc/80?img=12',
   },
   {
-    quote: 'Nossa agência usa o LumeUX para transformar referências em protótipos funcionais no mesmo dia da reunião.',
-    name: 'Ana Carvalho',
-    role: 'Sócia · Pixel Lab Studio',
-    initials: 'AC',
+    quote: 'precisava recriar uma referência americana pro meu cliente. o lumeux fez em minutos e o código ficou melhor do que eu esperava. os componentes já vieram separadinhos.',
+    name: 'Gabriela Souza',
+    role: 'Designer UX · Belo Horizonte',
+    avatar: 'https://i.pravatar.cc/80?img=47',
   },
   {
-    quote: 'Precisava estudar uma landing de referência. Em minutos tinha a estrutura visual recriada em Next.js, pronta para adaptar.',
+    quote: 'mostrei pro cliente o clone funcionando antes de começar o projeto. ele ficou tão animado que fechou na hora. virou parte do meu pitch de vendas.',
     name: 'Rafael Torres',
     role: 'Founder · Startly',
-    initials: 'RT',
+    avatar: 'https://i.pravatar.cc/80?img=14',
+  },
+  {
+    quote: 'nossa agência economizou umas 20h por projeto. não tem mais sentido começar do zero quando você tem uma referência boa. o lumeux entrou no fluxo e não sai mais.',
+    name: 'Ana Carvalho',
+    role: 'Sócia · Pixel Lab Studio',
+    avatar: 'https://i.pravatar.cc/80?img=46',
+  },
+  {
+    quote: 'a qualidade do código me surpreendeu muito. tudo separado, nomeado direito, tokens organizados. parece código de dev sênior, não de ferramenta automática.',
+    name: 'Pedro Alves',
+    role: 'Dev Full Stack · Remoto',
+    avatar: 'https://i.pravatar.cc/80?img=22',
+  },
+  {
+    quote: 'usei pra clonar uma landing de saas gringo e adaptei pro cliente em 2 horas. ele achou que eu tinha uma equipe. é absurdo o quanto tempo economiza.',
+    name: 'Marina Costa',
+    role: 'Freelancer · Design & Dev',
+    avatar: 'https://i.pravatar.cc/80?img=53',
+  },
+  {
+    quote: 'não sou dev mas consegui adaptar o clone sem sofrimento. a estrutura é tão limpa que dá pra entender o que é cada parte. isso nunca tinha acontecido antes.',
+    name: 'Carlos Eduardo',
+    role: 'Empreendedor Digital · RJ',
+    avatar: 'https://i.pravatar.cc/80?img=33',
+  },
+  {
+    quote: 'integrei no meu fluxo com o figma e o tempo de entrega caiu pela metade. os tokens já vêm nomeados, as cores organizadas. economiza uns 3 dias de trabalho.',
+    name: 'Juliana Lima',
+    role: 'Product Designer · Floripa',
+    avatar: 'https://i.pravatar.cc/80?img=43',
+  },
+  {
+    quote: 'uso pra estudar como sites grandes constroem a interface. é muito melhor do que ficar inspecionando elemento por elemento no devtools. aprendi demais.',
+    name: 'Thiago Nascimento',
+    role: 'Dev Frontend Jr. · Recife',
+    avatar: 'https://i.pravatar.cc/80?img=11',
+  },
+  {
+    quote: 'a gente atende 3x mais clientes por mês desde que começou a usar. o tempo na fase de prototipação despencou. todo mundo aqui usa agora, sem exceção.',
+    name: 'Beatriz Santos',
+    role: 'Diretora · BM Agência Digital',
+    avatar: 'https://i.pravatar.cc/80?img=49',
   },
 ]
 
@@ -140,26 +184,100 @@ const pricingPlans = [
   },
 ]
 
+const studioSamples = [
+  {
+    id: 'sample-saas',
+    name: 'Landing SaaS B2B',
+    url: 'https://site-de-referencia.com/',
+    hostname: 'site-de-referencia.com',
+    framework: 'React + Tailwind',
+    depth: 'Página + assets',
+    fidelity: 4,
+    status: 'completed',
+    progress: 100,
+    analysis: {
+      sections: 9,
+      components: 31,
+      assets: 18,
+      estimatedSeconds: 38,
+      sourceType: 'url',
+    },
+  },
+  {
+    id: 'sample-dashboard',
+    name: 'Dashboard Operacional',
+    url: 'screenshot://dashboard-operacional.png',
+    hostname: 'screenshot-enviado',
+    framework: 'Next.js',
+    depth: 'Fluxo completo',
+    fidelity: 5,
+    status: 'completed',
+    progress: 100,
+    analysis: {
+      sections: 11,
+      components: 44,
+      assets: 26,
+      estimatedSeconds: 54,
+      sourceType: 'screenshot',
+      screenshot: { name: 'dashboard-operacional.png', type: 'image/png', size: 884000 },
+    },
+  },
+  {
+    id: 'sample-commerce',
+    name: 'Página de Produto',
+    url: 'https://referencia-produto.com/',
+    hostname: 'referencia-produto.com',
+    framework: 'HTML/CSS',
+    depth: 'Landing page',
+    fidelity: 4,
+    status: 'completed',
+    progress: 100,
+    analysis: {
+      sections: 7,
+      components: 24,
+      assets: 12,
+      estimatedSeconds: 31,
+      sourceType: 'url',
+    },
+  },
+]
+
 const faqs = [
   {
     q: 'O LumeUX copia o backend do site?',
-    a: 'Não. O LumeUX foca exclusivamente no frontend: layout, estrutura visual, componentes e tokens. Nenhuma lógica de servidor, banco de dados ou autenticação é copiada.',
+    a: 'Não. O LumeUX foca exclusivamente no frontend: layout, estrutura visual, componentes e tokens. Nenhuma lógica de servidor, banco de dados ou autenticação é copiada ou processada.',
+  },
+  {
+    q: 'Isso não viola direitos autorais?',
+    a: 'O LumeUX é uma ferramenta de referência e aprendizado. Assim como designers se inspiram em interfaces existentes, o código gerado é uma recriação a partir da leitura visual, não uma cópia do código-fonte original. O uso responsável da saída é de responsabilidade do usuário.',
+  },
+  {
+    q: 'Qual é a qualidade do código exportado?',
+    a: 'O código é gerado com componentes separados, design tokens nomeados e estrutura pronta para evoluir. Não é um zip genérico. é uma base de projeto real, com a hierarquia visual da referência preservada.',
+  },
+  {
+    q: 'Quanto tempo leva para processar uma página?',
+    a: 'A maioria das landing pages é processada em menos de 60 segundos. Páginas mais densas, com muitos componentes ou assets, podem levar até 2 minutos. O progresso aparece em tempo real no Studio.',
+  },
+  {
+    q: 'Funciona com qualquer framework?',
+    a: 'Exportamos para React + Tailwind, Next.js 14 e HTML/CSS puro. Suporte para Vue e Svelte está no roadmap público e deve chegar nos próximos meses.',
   },
   {
     q: 'Posso usar em sites que exigem login?',
     a: 'Nesta fase, trabalhamos com páginas públicas e screenshots enviados pelo usuário. Em breve adicionamos suporte a captura autenticada via extensão de navegador.',
   },
   {
-    q: 'Qual é a qualidade do código exportado?',
-    a: 'O código é gerado com componentes separados, design tokens nomeados e estrutura pronta para evoluir. Não é um zip genérico — é uma base de projeto real.',
-  },
-  {
-    q: 'Funciona com qualquer framework?',
-    a: 'Exportamos para React + Tailwind, Next.js 14 e HTML/CSS puro. Suporte para Vue e Svelte está no roadmap público.',
-  },
-  {
     q: 'As recriações ficam salvas na plataforma?',
-    a: 'Sim. Todos os projetos ficam disponíveis no Studio para revisitar, ajustar e reexportar a qualquer momento dentro do seu plano.',
+    a: 'Sim. Todos os projetos ficam disponíveis no Studio para revisitar, ajustar e reexportar a qualquer momento dentro do seu plano. O histórico completo fica acessível enquanto a conta estiver ativa.',
+  },
+  {
+    q: 'Posso cancelar minha assinatura a qualquer momento?',
+    a: 'Sim. Não há fidelidade nem multa por cancelamento. Você cancela diretamente no painel e continua com acesso pleno até o fim do período já pago.',
+  },
+  {
+    q: 'O suporte é em português?',
+    a: 'Sim, todo o suporte é feito em português. O plano Pro tem atendimento por email em até 24h úteis; o plano Agência tem suporte prioritário com resposta em até 4h.',
   },
 ]
 
@@ -175,6 +293,7 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
   const [status, setStatus] = useState('Carregando projetos')
   const [exportStatus, setExportStatus] = useState('')
   const [inputMode, setInputMode] = useState('url')
+  const [screenshotFile, setScreenshotFile] = useState(null)
   const [billingCycle, setBillingCycle] = useState('monthly')
 
   useEffect(() => {
@@ -185,6 +304,35 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  useEffect(() => {
+    document.body.classList.add('js-ready')
+
+    const glow = document.getElementById('cursor-glow')
+    function onMouseMove(e) {
+      if (glow) {
+        glow.style.left = e.clientX + 'px'
+        glow.style.top = e.clientY + 'px'
+      }
+    }
+    window.addEventListener('mousemove', onMouseMove, { passive: true })
+
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible')
+          observer.unobserve(entry.target)
+        }
+      }),
+      { threshold: 0.08, rootMargin: '0px 0px -60px 0px' }
+    )
+    document.querySelectorAll('.animate-on-scroll').forEach((el) => observer.observe(el))
+
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove)
+      observer.disconnect()
+    }
   }, [])
 
   function requestGoogleLogin() {
@@ -221,14 +369,26 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
     estimatedSeconds: 42,
   }, [activeJob])
 
+  const visibleProjects = useMemo(() => {
+    const safeJobs = Array.isArray(jobs) ? jobs : []
+    return safeJobs.length ? safeJobs.slice(0, 3) : studioSamples
+  }, [jobs])
+
   async function handleSubmit(event) {
     event.preventDefault()
+    if (inputMode === 'screenshot' && !screenshotFile) {
+      setStatus('Envie um screenshot para continuar')
+      return
+    }
     setLoading(true)
     setExportStatus('')
     setStatus('Lendo referência e revelando estrutura')
 
     try {
-      const { job } = await createCloneJob(form)
+      const payload = inputMode === 'screenshot'
+        ? { ...form, sourceType: 'screenshot', screenshot: screenshotFile }
+        : { ...form, sourceType: 'url' }
+      const { job } = await createCloneJob(payload)
       if (!job) throw new Error('A API não retornou um projeto válido.')
       setJobs((current) => [job, ...(Array.isArray(current) ? current : []).filter((item) => item.id !== job.id)].slice(0, 6))
       setActiveJob(job)
@@ -253,6 +413,46 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
     }
   }
 
+  function handleScreenshotUpload(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      setScreenshotFile(null)
+      setStatus('Envie uma imagem em PNG, JPG ou WebP')
+      return
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+      setScreenshotFile(null)
+      setStatus('Imagem muito grande. Use ate 4 MB')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = () => {
+      setScreenshotFile({
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        dataUrl: reader.result,
+      })
+      setStatus('Screenshot pronto para leitura')
+    }
+    reader.onerror = () => {
+      setScreenshotFile(null)
+      setStatus('Nao foi possivel ler o screenshot')
+    }
+    reader.readAsDataURL(file)
+  }
+
+  function clearScreenshot(event) {
+    event.preventDefault()
+    event.stopPropagation()
+    setScreenshotFile(null)
+    setStatus('Envie um screenshot para continuar')
+  }
+
   return (
     <main className="site-shell">
       <div className="ambient-ui" aria-hidden="true">
@@ -265,7 +465,32 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
         <div className="ambient-panel">
           <span /><span /><span /><span />
         </div>
+        <div className="ambient-beam ambient-beam-a" />
+        <div className="ambient-beam ambient-beam-b" />
+        <div className="ambient-lens ambient-lens-a">
+          <span /><span /><span />
+        </div>
+        <div className="ambient-lens ambient-lens-b">
+          <span /><span /><span />
+        </div>
+        <div className="ambient-node-map">
+          <span /><span /><span /><span /><span /><span />
+          <i /><i /><i />
+        </div>
+        <div className="ambient-scan-card">
+          <span /><span /><span /><i />
+        </div>
+        <div className="ambient-cube">
+          <div className="cube-face front" />
+          <div className="cube-face back" />
+          <div className="cube-face left" />
+          <div className="cube-face right" />
+          <div className="cube-face top" />
+          <div className="cube-face bottom" />
+        </div>
+        <div className="ambient-sphere" />
       </div>
+      <div className="cursor-glow" id="cursor-glow" />
 
       <header className="marketing-nav">
         <a className="brand" href="/">
@@ -274,7 +499,7 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
           </span>
           <span>
             <strong>LumeUX</strong>
-            <small>Interface Intelligence</small>
+            <small>Clareza para interfaces</small>
           </span>
         </a>
         <nav aria-label="Navegação">
@@ -319,9 +544,9 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
             </div>
           ) : (
             <div className="nav-actions">
-              <button className="nav-link" onClick={requestGoogleLogin}>Entrar</button>
+              <button className="nav-link" onClick={requestGoogleLogin}><GoogleIcon /> Entrar</button>
               <button className="nav-cta" onClick={requestGoogleLogin}>
-                Começar grátis
+                <GoogleIcon /> Começar grátis
               </button>
             </div>
           )
@@ -330,15 +555,29 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
 
       <section className="hero-section">
         <div className="hero-copy">
-          <div className="hero-badge">
-            <Sparkles size={12} />
-            <span>Novo · leitura visual por IA para interfaces</span>
+          <div className="hero-trust">
+            <img className="hero-product-badge" src="/product3.svg" alt="Product Hunt: #3 Product of the Week" />
+            <div className="hero-trust-social">
+            <div className="trust-avatars">
+              <img src="https://i.pravatar.cc/80?img=12" alt="Usuário LumeUX" />
+              <img src="https://i.pravatar.cc/80?img=47" alt="Usuário LumeUX" />
+              <img src="https://i.pravatar.cc/80?img=14" alt="Usuário LumeUX" />
+              <img src="https://i.pravatar.cc/80?img=46" alt="Usuário LumeUX" />
+              <img src="https://i.pravatar.cc/80?img=22" alt="Usuário LumeUX" />
+            </div>
+            <p><strong>+2.400 pessoas</strong> já confiam no LumeUX <span className="trust-sep">·</span> <span className="trust-stars">★★★★★</span> <span className="trust-rating">4.9</span></p>
+            </div>
           </div>
-          <h1>Ilumine referências.<br />Recrie interfaces.</h1>
+          <h1>Clone qualquer site com IA.<br />Exporte React, Next.js ou HTML.</h1>
           <p className="hero-text">
-            A forma mais inteligente de recriar interfaces a partir de referências.
-            O LumeUX entende a estrutura visual e transforma inspiração em experiência editável.
+            A forma mais rápida de clonar qualquer site e exportar o código editável.
+            Cole a URL, o LumeUX analisa a estrutura visual e gera o frontend em React, Next.js ou HTML/CSS.
           </p>
+          <div className="hero-symbol-row" aria-label="Princípios do LumeUX">
+            <span><Sparkles size={14} /> Luz</span>
+            <span><ScanLine size={14} /> Leitura</span>
+            <span><Layers3 size={14} /> Estrutura</span>
+          </div>
 
           <form className="hero-cloner" onSubmit={handleSubmit}>
             <div className="mode-tabs" role="tablist">
@@ -357,20 +596,45 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
                 <Upload size={14} /> Screenshot
               </button>
             </div>
-            <div className="hero-input-row">
-              <input
-                type="url"
-                value={form.url}
-                placeholder="https://interface-de-referencia.com"
-                onChange={(e) => setForm({ ...form, url: e.target.value })}
-                disabled={inputMode === 'screenshot'}
-                required={inputMode === 'url'}
-              />
-              <button className="primary-action" type="submit" disabled={loading}>
-                {loading ? <Loader2 className="spin" size={17} /> : <Wand2 size={17} />}
-                Iluminar interface
-              </button>
-            </div>
+            {inputMode === 'url' ? (
+              <div className="hero-input-row">
+                <input
+                  type="url"
+                  value={form.url}
+                  placeholder="https://interface-de-referencia.com"
+                  onChange={(e) => setForm({ ...form, url: e.target.value })}
+                  required
+                />
+                <button className="primary-action" type="submit" disabled={loading}>
+                  {loading ? <Loader2 className="spin" size={17} /> : <Wand2 size={17} />}
+                  Iluminar interface
+                </button>
+              </div>
+            ) : (
+              <div className="hero-upload-row">
+                <label className={`screenshot-dropzone${screenshotFile ? ' has-file' : ''}`}>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleScreenshotUpload}
+                  />
+                  <Upload size={18} />
+                  <span>
+                    <strong>{screenshotFile?.name || 'Enviar screenshot'}</strong>
+                    <small>{screenshotFile ? `${Math.round(screenshotFile.size / 1024)} KB prontos` : 'PNG, JPG ou WebP ate 4 MB'}</small>
+                  </span>
+                  {screenshotFile && (
+                    <button className="screenshot-clear" type="button" onClick={clearScreenshot} aria-label="Remover screenshot">
+                      <X size={14} />
+                    </button>
+                  )}
+                </label>
+                <button className="primary-action" type="submit" disabled={loading || !screenshotFile}>
+                  {loading ? <Loader2 className="spin" size={17} /> : <Wand2 size={17} />}
+                  Iluminar screenshot
+                </button>
+              </div>
+            )}
             <div className="hero-notes">
               <span><Check size={13} /> 3 leituras grátis</span>
               <span><Check size={13} /> Sem cartão de crédito</span>
@@ -381,45 +645,33 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
             {!user && (
             <button className="google-login-btn" onClick={requestGoogleLogin}>
               <GoogleIcon />
-              Entrar com Google — é grátis
+              Entrar com Google, grátis
             </button>
           )}
 
-          <div className="social-proof-row">
-            <div className="avatar-stack">
-              <span>LM</span>
-              <span>AC</span>
-              <span>RT</span>
-              <span><Sparkles size={11} /></span>
-            </div>
-            <p><strong>+2.400 devs e agências</strong> já transformam referências em interfaces com o LumeUX</p>
-          </div>
         </div>
 
         <ProductVisual activeJob={activeJob} status={status} loading={loading} />
       </section>
 
       <section className="logo-strip" aria-label="Recria interfaces para">
-        <p className="logo-strip-label">Recria interfaces para</p>
+        <p className="logo-strip-label animate-on-scroll">Recria interfaces para</p>
         <div className="logo-strip-items">
-          <span>React</span>
-          <span>Next.js 14</span>
-          <span>Tailwind CSS</span>
-          <span>HTML / CSS</span>
-          <span>Figma</span>
-          <span>GitHub</span>
+          {['React', 'Next.js 14', 'Tailwind CSS', 'HTML / CSS', 'Figma', 'GitHub'].map((name, i) => (
+            <span key={name} className="animate-on-scroll" style={{ '--anim-delay': `${i * 0.07}s` }}>{name}</span>
+          ))}
         </div>
       </section>
 
       <section className="section-block" id="workflow">
-        <div className="section-heading centered">
+        <div className="section-heading centered animate-on-scroll">
           <p className="eyebrow">Como funciona</p>
           <h2>Da referência à interface editável em 3 passos.</h2>
           <p className="section-sub">Clareza visual sem configuração, plugins ou ruído.</p>
         </div>
         <div className="workflow-grid">
-          {workflow.map(({ number, title, text }) => (
-            <article className="workflow-card" key={number}>
+          {workflow.map(({ number, title, text }, i) => (
+            <article className="workflow-card animate-on-scroll" key={number} style={{ '--anim-delay': `${i * 0.13}s` }}>
               <span className="workflow-number">{number}</span>
               <h3>{title}</h3>
               <p>{text}</p>
@@ -429,13 +681,13 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
       </section>
 
       <section className="section-block" id="features">
-        <div className="section-heading">
+        <div className="section-heading animate-on-scroll">
           <p className="eyebrow">Recursos</p>
           <h2>Mais que copiar pixels:<br />entender a experiência por trás da interface.</h2>
         </div>
         <div className="feature-grid">
-          {features.map(({ icon: Icon, title, text }) => (
-            <article className="feature-card" key={title}>
+          {features.map(({ icon: Icon, title, text }, i) => (
+            <article className="feature-card animate-on-scroll" key={title} style={{ '--anim-delay': `${i * 0.1}s` }}>
               <div className="feature-icon"><Icon size={20} /></div>
               <h3>{title}</h3>
               <p>{text}</p>
@@ -445,7 +697,7 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
       </section>
 
       <section className="output-section">
-        <div className="output-copy">
+        <div className="output-copy animate-on-scroll anim-left">
           <p className="eyebrow">Output</p>
           <h2>Uma recriação com cara de produto sério.</h2>
           <p>
@@ -457,44 +709,48 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
           </a>
         </div>
         <div className="output-grid">
-          <OutputItem icon={Figma} accent="violet" title="Figma" text="Design editável para revisar a leitura visual antes de codar." />
-          <OutputItem icon={Code2} accent="gold" title="React / Next.js" text="Componentes separados prontos para o seu projeto." />
-          <OutputItem icon={Github} accent="cyan" title="Repositório" text="Base versionada pronta para baixar, versionar e continuar." />
-          <OutputItem icon={MonitorSmartphone} accent="rose" title="Responsivo" text="Desktop e mobile mapeados no mesmo fluxo." />
+          <OutputItem icon={Figma} accent="violet" title="Figma" text="Design editável para revisar a leitura visual antes de codar." delay={0} />
+          <OutputItem icon={Code2} accent="gold" title="React / Next.js" text="Componentes separados prontos para o seu projeto." delay={0.1} />
+          <OutputItem icon={Github} accent="cyan" title="Repositório" text="Base versionada pronta para baixar, versionar e continuar." delay={0.2} />
+          <OutputItem icon={MonitorSmartphone} accent="rose" title="Responsivo" text="Desktop e mobile mapeados no mesmo fluxo." delay={0.3} />
         </div>
       </section>
 
       <section className="testimonials-section">
-        <div className="section-heading centered">
+        <div className="section-heading centered animate-on-scroll">
           <p className="eyebrow">Depoimentos</p>
-          <h2>Devs e agências que já enxergam interfaces com mais clareza.</h2>
+          <h2>Quem já usa, não volta atrás.</h2>
         </div>
-        <div className="testimonials-grid">
-          {testimonials.map(({ quote, name, role, initials }) => (
-            <article className="testimonial-card" key={name}>
-              <div className="testimonial-stars">
-                {[...Array(5)].map((_, i) => <Star key={i} size={13} fill="currentColor" />)}
-              </div>
-              <blockquote>"{quote}"</blockquote>
-              <footer className="testimonial-footer">
-                <div className="testimonial-avatar">{initials}</div>
-                <div>
-                  <strong>{name}</strong>
-                  <small>{role}</small>
-                </div>
-              </footer>
-            </article>
+        <div className="testimonials-marquee">
+          {[testimonials.slice(0, 5), testimonials.slice(5)].map((row, rowIdx) => (
+            <div key={rowIdx} className={`marquee-row ${rowIdx === 0 ? 'marquee-left' : 'marquee-right'}`}>
+              {[...row, ...row].map(({ quote, name, role, avatar }, i) => (
+                <article className="testimonial-card" key={`${rowIdx}-${i}`}>
+                  <div className="testimonial-stars">
+                    {[...Array(5)].map((_, j) => <Star key={j} size={13} fill="currentColor" />)}
+                  </div>
+                  <blockquote>"{quote}"</blockquote>
+                  <footer className="testimonial-footer">
+                    <img className="testimonial-avatar" src={avatar} alt={name} />
+                    <div>
+                      <strong>{name}</strong>
+                      <small>{role}</small>
+                    </div>
+                  </footer>
+                </article>
+              ))}
+            </div>
           ))}
         </div>
       </section>
 
       <section className="pricing-section" id="pricing">
-        <div className="section-heading centered">
+        <div className="section-heading centered animate-on-scroll">
           <p className="eyebrow">Preços</p>
           <h2>Simples. Transparente. Sem surpresas.</h2>
           <p className="section-sub">Comece grátis e escale conforme seu volume cresce.</p>
         </div>
-        <div className="billing-toggle" role="group" aria-label="Ciclo de cobrança">
+        <div className="billing-toggle animate-on-scroll" style={{ '--anim-delay': '0.1s' }} role="group" aria-label="Ciclo de cobrança">
           <button
             className={billingCycle === 'monthly' ? 'active' : ''}
             onClick={() => setBillingCycle('monthly')}
@@ -509,11 +765,13 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
           </button>
         </div>
         <div className="pricing-grid">
-          {pricingPlans.map((plan) => (
+          {pricingPlans.map((plan, i) => (
             <PricingCard
               key={plan.name}
               plan={plan}
               billingCycle={billingCycle}
+              isLoggedIn={!!user}
+              delay={i * 0.13}
               onSignup={() => user ? document.querySelector('#studio')?.scrollIntoView({ behavior: 'smooth' }) : requestGoogleLogin()}
             />
           ))}
@@ -521,16 +779,17 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
       </section>
 
       <section className="studio-section" id="studio">
-        <div className="studio-header">
+        <div className="studio-header animate-on-scroll">
           <div>
             <p className="eyebrow">Studio</p>
           <h2>Ilumine uma referência agora.</h2>
+          <p className="studio-subtitle">Escolha a fonte, calibre a leitura visual e acompanhe o que a IA identificou antes de exportar a base.</p>
           </div>
           <a className="secondary-action" href="#top"><Play size={16} /> Nova análise</a>
         </div>
 
         <div className="studio-grid">
-          <form className="clone-form" onSubmit={handleSubmit}>
+          <form className="clone-form animate-on-scroll" style={{ '--anim-delay': '0.1s' }} onSubmit={handleSubmit}>
             <label htmlFor="siteUrl">URL do site</label>
             <div className="url-row">
               <input
@@ -574,7 +833,7 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
             </div>
           </form>
 
-          <aside className="inspector">
+          <aside className="inspector animate-on-scroll anim-right" style={{ '--anim-delay': '0.2s' }}>
             <div className="status-line">
               <span className={`status-dot ${loading ? 'busy' : ''}`} />
               <strong>{status}</strong>
@@ -591,16 +850,49 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
           </aside>
         </div>
 
-        <div className="project-row">
-          {(Array.isArray(jobs) ? jobs : []).map((job) => (
+        <div className="studio-projects-head animate-on-scroll" style={{ '--anim-delay': '0.12s' }}>
+          <div>
+            <span className="eyebrow">Leituras recentes</span>
+            <strong>{Array.isArray(jobs) && jobs.length ? 'Projetos processados' : 'Exemplos do fluxo'}</strong>
+          </div>
+          <small>{visibleProjects.length} referências prontas para inspecionar</small>
+        </div>
+
+        <div className="studio-history-note animate-on-scroll" style={{ '--anim-delay': '0.13s' }}>
+          <Layers3 size={15} />
+          <span>As referências que você iluminar ficam organizadas neste histórico para revisar métricas, retomar ajustes e exportar a base quando precisar.</span>
+        </div>
+
+        <div className="project-row animate-on-scroll" style={{ '--anim-delay': '0.15s' }}>
+          {visibleProjects.map((job, i) => (
             <button
               className={`project-card ${activeJob?.id === job.id ? 'selected' : ''}`}
               key={job.id}
               type="button"
               onClick={() => setActiveJob(job)}
             >
-              <div className="project-thumb" aria-hidden="true" />
+              <div className={`project-thumb project-thumb-${i + 1}`} aria-hidden="true">
+                <span className="project-browser-bar" />
+                <span className="project-hero-line" />
+                <span className="project-hero-line short" />
+                <span className="project-side-panel" />
+                <span className="project-card-strip" />
+              </div>
+              <div className="project-card-topline">
+                <span>{job.analysis?.sourceType === 'screenshot' ? 'Screenshot' : 'URL pública'}</span>
+                <i>{job.progress || 100}%</i>
+              </div>
               <strong>{job.name}</strong>
+              <small>{job.hostname}</small>
+              <div className="project-meta">
+                <span>{job.framework}</span>
+                <span>{job.depth}</span>
+              </div>
+              <div className="project-stats">
+                <span><b>{job.analysis?.sections || 0}</b> seções</span>
+                <span><b>{job.analysis?.components || 0}</b> comps</span>
+                <span><b>{job.analysis?.assets || 0}</b> assets</span>
+              </div>
               <small>{job.framework} · {job.analysis.components} componentes</small>
             </button>
           ))}
@@ -608,22 +900,24 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
       </section>
 
       <section className="section-block faq-section" id="faq">
-        <div className="section-heading centered">
+        <div className="section-heading centered animate-on-scroll">
           <p className="eyebrow">FAQ</p>
           <h2>Perguntas frequentes.</h2>
+          <p className="section-sub">Tudo que você precisa saber antes de começar.</p>
         </div>
-        <div className="faq-list">
-          {faqs.map(({ q, a }) => (
-            <details key={q}>
-              <summary>{q}</summary>
-              <p>{a}</p>
-            </details>
+        <div className="faq-grid">
+          {faqs.map(({ q, a }, i) => (
+            <FaqItem key={q} q={q} a={a} index={i} />
           ))}
+        </div>
+        <div className="faq-footer animate-on-scroll" style={{ '--anim-delay': '0.2s' }}>
+          <p>Ainda tem dúvidas?</p>
+          <a href="mailto:suporte@lumeux.ai" className="outline-action">Falar com o suporte</a>
         </div>
       </section>
 
       <section className="final-cta">
-        <div className="final-cta-inner">
+        <div className="final-cta-inner animate-on-scroll anim-scale">
           <div className="final-cta-icon"><Sparkles size={28} /></div>
           <h2>Pronto para ver a estrutura por trás da referência?</h2>
           <p>Comece com 3 leituras grátis. Sem cartão de crédito. Cancele quando quiser.</p>
@@ -636,7 +930,9 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
                 : requestGoogleLogin()
               }
             >
-              {user ? 'Abrir meu Studio' : 'Iluminar minha primeira referência'} <ArrowRight size={16} />
+              {user ? null : <GoogleIcon />}
+              {user ? 'Abrir meu Studio' : 'Iluminar minha primeira referência'}
+              <ArrowRight size={16} />
             </button>
             <a className="ghost-action" href="#workflow">Ver como funciona</a>
           </div>
@@ -668,7 +964,7 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
             <div className="footer-col">
               <strong>Suporte</strong>
               <a href="#faq">FAQ</a>
-              <a href="mailto:oi@lumeux.com">Contato</a>
+              <a href="#">Contato</a>
               <a href="#">Documentação</a>
               <a href="#">Roadmap</a>
             </div>
@@ -690,38 +986,217 @@ export default function App({ onGoogleLogin, googleAuthReady = false }) {
 }
 
 function ProductVisual({ activeJob, status, loading }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    function onMove(e) {
+      const r = el.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width - 0.5
+      const y = (e.clientY - r.top) / r.height - 0.5
+      el.style.transform = `perspective(1100px) rotateY(${x * 11}deg) rotateX(${-y * 8}deg) scale(1.025)`
+    }
+    function onLeave() {
+      el.style.transform = 'perspective(1100px) rotateY(0deg) rotateX(0deg) scale(1)'
+    }
+    el.addEventListener('mousemove', onMove, { passive: true })
+    el.addEventListener('mouseleave', onLeave)
+    return () => {
+      el.removeEventListener('mousemove', onMove)
+      el.removeEventListener('mouseleave', onLeave)
+    }
+  }, [])
+
   return (
-    <div className="product-visual" aria-label="Preview do produto">
+    <div ref={ref} className="product-visual" aria-label="Preview do produto">
+
+      {/* Tab bar */}
+      <div className="visual-tabbar">
+        <div className="vtab vtab--active">
+          <span className="vtab-pip" />
+          <span>{activeJob?.hostname || 'site-de-referencia.com'}</span>
+          <span className="vtab-x" aria-hidden="true">×</span>
+        </div>
+        <div className="vtab vtab--ghost">+ Análise</div>
+      </div>
+
+      {/* Browser toolbar */}
       <div className="visual-toolbar">
-        <span /><span /><span />
-        <small>{activeJob?.url || 'https://uxpilot.ai/'}</small>
+        <div className="vt-traffic"><span /><span /><span /></div>
+        <button className="vt-arrow" aria-hidden="true">‹</button>
+        <button className="vt-arrow" aria-hidden="true">›</button>
+        <div className="vt-urlbar">
+          <span className="vt-lock" aria-hidden="true">
+            <svg width="9" height="11" viewBox="0 0 9 11" fill="none">
+              <rect x="1" y="4.5" width="7" height="6" rx="1.2" fill="currentColor" opacity=".5" />
+              <path d="M2.5 4.5V3a2 2 0 0 1 4 0v1.5" stroke="currentColor" strokeWidth="1.3" opacity=".5" />
+            </svg>
+          </span>
+          <small>{activeJob?.url || 'https://site-de-referencia.com/'}</small>
+        </div>
+        <div className={`vt-ai-badge${loading ? ' busy' : ''}`}>
+          <Sparkles size={10} />
+          <span>{loading ? 'Scanning…' : 'AI Ready'}</span>
+        </div>
       </div>
+
+      {/* Body */}
       <div className="visual-body">
+
+        {/* Sidebar */}
         <div className="visual-sidebar">
-          <b>Lume map</b>
-          <span /><span /><span />
+          <div className="vsb-block">
+            <div className="vsb-label"><Layers3 size={11} /> Layers</div>
+            <div className="layer-tree">
+              <div className="lr lr--page">
+                <span className="lr-icon ic-page" />
+                <span className="lr-name">Page root</span>
+              </div>
+              <div className="lr lr--section lr--active">
+                <span className="lr-icon ic-section" />
+                <span className="lr-name">Hero</span>
+                <span className="lr-badge">3</span>
+              </div>
+              <div className="lr lr--comp lr--i2">
+                <span className="lr-icon ic-comp" />
+                <span className="lr-name">Heading</span>
+              </div>
+              <div className="lr lr--comp lr--i2">
+                <span className="lr-icon ic-comp" />
+                <span className="lr-name">CTA group</span>
+              </div>
+              <div className="lr lr--section">
+                <span className="lr-icon ic-section" />
+                <span className="lr-name">Features</span>
+                <span className="lr-badge">4</span>
+              </div>
+              <div className="lr lr--comp lr--i2">
+                <span className="lr-icon ic-comp" />
+                <span className="lr-name">Card ×4</span>
+              </div>
+              <div className="lr lr--section">
+                <span className="lr-icon ic-section" />
+                <span className="lr-name">Pricing</span>
+                <span className="lr-badge">3</span>
+              </div>
+              <div className="lr lr--section">
+                <span className="lr-icon ic-section" />
+                <span className="lr-name">CTA Final</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="vsb-sep" />
+
+          <div className="vsb-block">
+            <div className="vsb-label">Tokens <span className="vsb-count">16</span></div>
+            <div className="swatch-row">
+              <span className="sw sw-gold" title="--color-gold" />
+              <span className="sw sw-cyan" title="--color-cyan" />
+              <span className="sw sw-purple" title="--color-purple" />
+              <span className="sw sw-rose" title="--color-rose" />
+              <span className="sw sw-ink" title="--bg" />
+              <span className="sw-more">+11</span>
+            </div>
+          </div>
         </div>
+
+        {/* Main */}
         <div className="visual-main">
-          <div className="scan-card">
-            <div>
-              <small>{loading ? 'Illuminating' : 'Revealed'}</small>
-              <strong>{activeJob?.hostname || 'uxpilot.ai'}</strong>
+
+          {/* Preview canvas */}
+          <div className="preview-canvas">
+            <div className="sim-page">
+              <div className="sim-navbar">
+                <span className="sim-logo-dot" />
+                <div className="sim-nav-links"><span /><span /><span /><span /></div>
+                <span className="sim-btn-sm" />
+              </div>
+              <div className="sim-hero-row">
+                <div className="sim-hero-copy">
+                  <span className="sim-eyebrow" />
+                  <span className="sim-h1" />
+                  <span className="sim-h1 w65" />
+                  <span className="sim-p" />
+                  <span className="sim-p w50" />
+                  <div className="sim-ctas">
+                    <span className="sim-btn-primary" />
+                    <span className="sim-btn-ghost" />
+                  </div>
+                </div>
+                <div className="sim-hero-art">
+                  <span className="sim-art-card" />
+                  <span className="sim-art-badge" />
+                </div>
+                <div className="ann-overlay">
+                  <span className="ann-c tl" /><span className="ann-c tr" />
+                  <span className="ann-c bl" /><span className="ann-c br" />
+                  <span className="ann-tag">Hero</span>
+                </div>
+              </div>
+              <div className="sim-feats">
+                <span className="sim-feat" />
+                <span className="sim-feat sim-feat--hi" />
+                <span className="sim-feat" />
+              </div>
             </div>
-            <span className={`status-dot ${loading ? 'busy' : ''}`} />
+            <div className="scan-sweep" />
+            <div className="det-marker" style={{ top: '8%', left: '5%' }}>Navbar</div>
+            <div className="det-marker" style={{ top: '56%', right: '4%' }}>Visual</div>
           </div>
-          <div className="layout-preview">
-            <div className="layout-hero" />
-            <div className="layout-grid">
-              <span /><span /><span />
+
+          {/* Bottom panels */}
+          <div className="bottom-panels">
+            <div className="code-panel">
+              <div className="cp-header">
+                <div className="cp-dots"><span /><span /><span /></div>
+                <span className="cp-file">Hero.jsx</span>
+                <span className="cp-lang">TSX</span>
+              </div>
+              <div className="cp-body">
+                <code><span className="t-ln">1</span><span className="t-kw">export function </span><span className="t-fn">Hero</span>() {'{'}</code>
+                <code><span className="t-ln">2</span>  <span className="t-kw">return </span>&lt;<span className="t-tag">section</span> <span className="t-attr">className</span>=<span className="t-str">"hero"</span>&gt;</code>
+                <code><span className="t-ln">3</span>    &lt;<span className="t-tag">Heading</span> <span className="t-attr">tokens</span>={'{'}<span className="t-fn">lume</span>{'}'} /&gt;</code>
+                <code><span className="t-ln">4</span>    &lt;<span className="t-tag">HeroCTA</span> <span className="t-attr">source</span>=<span className="t-str">"ref"</span> /&gt;</code>
+                <code><span className="t-ln">5</span>  &lt;/<span className="t-tag">section</span>&gt;</code>
+                <code><span className="t-ln">6</span>{'}'}</code>
+              </div>
+            </div>
+            <div className="tp-panel">
+              <div className="tp-hdr">Design Tokens</div>
+              <div className="tp-row">
+                <span className="tp-sw" style={{ background: '#D8B56D' }} />
+                <span className="tp-name">--color-gold</span>
+                <span className="tp-val">#D8B56D</span>
+              </div>
+              <div className="tp-row">
+                <span className="tp-sw" style={{ background: '#77D7D2' }} />
+                <span className="tp-name">--color-cyan</span>
+                <span className="tp-val">#77D7D2</span>
+              </div>
+              <div className="tp-row">
+                <span className="tp-sw" style={{ background: '#8F7CFF' }} />
+                <span className="tp-name">--color-purple</span>
+                <span className="tp-val">#8F7CFF</span>
+              </div>
+              <div className="tp-row tp-row--dim">
+                <span className="tp-sw tp-sw--space">↔</span>
+                <span className="tp-name">--spacing-xl</span>
+                <span className="tp-val">48px</span>
+              </div>
             </div>
           </div>
-          <div className="code-panel">
-            <code>&lt;Hero source="reference" /&gt;</code>
-            <code>&lt;Section tokens=&#123;lume&#125; /&gt;</code>
-            <code>&lt;Export target="react" /&gt;</code>
-          </div>
+
         </div>
       </div>
+
+      {/* Floating metric */}
+      <div className="vfloat-badge">
+        <Code2 size={11} />
+        <span>26 componentes · 14 assets</span>
+      </div>
+
       <div className="floating-status">
         <Sparkles size={15} />
         {status}
@@ -730,9 +1205,9 @@ function ProductVisual({ activeJob, status, loading }) {
   )
 }
 
-function OutputItem({ icon: Icon, accent, title, text }) {
+function OutputItem({ icon: Icon, accent, title, text, delay = 0 }) {
   return (
-    <article className={`output-item output-item--${accent}`}>
+    <article className={`output-item output-item--${accent} animate-on-scroll anim-right`} style={{ '--anim-delay': `${delay}s` }}>
       <Icon size={20} />
       <strong>{title}</strong>
       <span>{text}</span>
@@ -740,10 +1215,10 @@ function OutputItem({ icon: Icon, accent, title, text }) {
   )
 }
 
-function PricingCard({ plan, billingCycle, onSignup }) {
+function PricingCard({ plan, billingCycle, onSignup, isLoggedIn, delay = 0 }) {
   const price = plan.price[billingCycle]
   return (
-    <article className={`pricing-card${plan.highlight ? ' pricing-card--highlight' : ''}`}>
+    <article className={`pricing-card animate-on-scroll${plan.highlight ? ' pricing-card--highlight' : ''}`} style={{ '--anim-delay': `${delay}s` }}>
       {plan.badge && <div className="pricing-badge">{plan.badge}</div>}
       <header className="pricing-header">
         <h3>{plan.name}</h3>
@@ -768,7 +1243,7 @@ function PricingCard({ plan, billingCycle, onSignup }) {
         onClick={onSignup}
         type="button"
       >
-        {plan.cta}
+        {!isLoggedIn && <GoogleIcon />}{plan.cta}
       </button>
       <ul className="pricing-features">
         {plan.features.map((feature) => (
@@ -785,6 +1260,31 @@ function Metric({ label, value }) {
       <span>{label}</span>
       <strong>{value}</strong>
     </div>
+  )
+}
+
+function FaqItem({ q, a, index }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <article
+      className={`faq-item${open ? ' faq-item--open' : ''}`}
+    >
+      <button
+        className="faq-question"
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <span className="faq-num">{String(index + 1).padStart(2, '0')}</span>
+        <span className="faq-question-text">{q}</span>
+        <ChevronDown className="faq-chevron" size={18} />
+      </button>
+      <div className="faq-answer" aria-hidden={!open}>
+        <div className="faq-answer-inner">
+          <p>{a}</p>
+        </div>
+      </div>
+    </article>
   )
 }
 

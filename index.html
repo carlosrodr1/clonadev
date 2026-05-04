@@ -4,32 +4,40 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- Performance: preconnect para Google OAuth -->
+    <link rel="preconnect" href="https://accounts.google.com" />
+    <link rel="preconnect" href="https://apis.google.com" />
+    <link rel="dns-prefetch" href="https://accounts.google.com" />
+
+    <!-- Identidade da aplicação -->
+    <meta name="application-name" content="LumeUX" />
+
     <!-- Primary SEO -->
-    <title>LumeUX — Recrie interfaces a partir de referências com IA</title>
-    <meta name="description" content="A forma mais inteligente de recriar interfaces a partir de referências. O LumeUX ilumina o design, revela a estrutura da interface e transforma inspiração em experiência editável." />
-    <meta name="keywords" content="recriar interface com IA, referencia para UI, design intelligence, exportar codigo, React, Next.js, HTML, UI clone, design tokens" />
+    <title>LumeUX: Clone Qualquer Site em React, Next.js ou HTML com IA</title>
+    <meta name="description" content="Clone qualquer site com IA: cole a URL, o LumeUX revela a estrutura visual e exporta React, Next.js ou HTML/CSS editável em segundos. 3 clones grátis, sem cartão." />
+    <meta name="keywords" content="clonar site com IA, clone de site, copiar interface web, recriar site IA, clone website, clone frontend, exportar código React, clone Next.js, copiar layout site, clone HTML CSS, clonar qualquer site, UI clone automático, recriar interface, clone site Brasil" />
     <meta name="author" content="LumeUX" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://lumeux.com/" />
+    <link rel="canonical" href="https://lumeux.pro/" />
 
     <!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://lumeux.com/" />
-    <meta property="og:title" content="LumeUX — Recrie interfaces a partir de referências com IA" />
-    <meta property="og:description" content="A IA ilumina o design, revela a estrutura da interface e transforma referência em experiência editável." />
-    <meta property="og:image" content="https://lumeux.com/og-image.png" />
+    <meta property="og:url" content="https://lumeux.pro/" />
+    <meta property="og:title" content="LumeUX: Clone Qualquer Site em React, Next.js ou HTML com IA" />
+    <meta property="og:description" content="Cole a URL de qualquer site e exporte o frontend em React, Next.js ou HTML/CSS editável. 3 clones grátis, sem cartão de crédito." />
+    <meta property="og:image" content="https://lumeux.pro/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="LumeUX — Interface Intelligence" />
+    <meta property="og:image:alt" content="LumeUX: Clone qualquer site com IA e exporte React, Next.js ou HTML" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="LumeUX" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@lumeux" />
-    <meta name="twitter:title" content="LumeUX — Recrie interfaces a partir de referências com IA" />
-    <meta name="twitter:description" content="A IA ilumina o design, revela a estrutura da interface e transforma referência em experiência editável." />
-    <meta name="twitter:image" content="https://lumeux.com/og-image.png" />
+    <meta name="twitter:title" content="LumeUX: Clone Qualquer Site com IA" />
+    <meta name="twitter:description" content="Cole a URL de qualquer site e exporte o frontend em React, Next.js ou HTML/CSS editável. 3 clones grátis." />
+    <meta name="twitter:image" content="https://lumeux.pro/og-image.png" />
 
     <!-- Favicon -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -38,17 +46,30 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0b0f16" />
 
+    <!-- JSON-LD: Organization -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "LumeUX",
+      "url": "https://lumeux.pro",
+      "logo": "https://lumeux.pro/icon-192.png",
+"sameAs": []
+    }
+    </script>
+
     <!-- JSON-LD: SoftwareApplication -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "LumeUX",
-      "url": "https://lumeux.com",
+      "url": "https://lumeux.pro",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Web",
       "inLanguage": "pt-BR",
-      "description": "Plataforma SaaS que recria interfaces a partir de URL ou screenshot, revela estrutura visual, componentes e tokens de design e exporta bases editáveis em React, Next.js ou HTML/CSS.",
+      "description": "SaaS que clona qualquer site a partir de URL ou screenshot: revela estrutura visual, componentes e tokens de design e exporta bases editáveis em React, Next.js ou HTML/CSS.",
+      "keywords": "clonar site, clone de site, copiar interface web, clone frontend IA, recriar site, clone website",
       "offers": [
         {
           "@type": "Offer",
@@ -82,11 +103,11 @@
         "Tokens de design gerados",
         "Repositório Git automático"
       ],
-      "screenshot": "https://lumeux.com/og-image.png",
+      "screenshot": "https://lumeux.pro/og-image.png",
       "creator": {
         "@type": "Organization",
         "name": "LumeUX",
-        "url": "https://lumeux.com"
+        "url": "https://lumeux.pro"
       }
     }
     </script>
@@ -97,6 +118,14 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Posso clonar qualquer site com o LumeUX?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Cole a URL de qualquer site público e o LumeUX analisa a estrutura visual e recria o frontend em React, Next.js ou HTML/CSS. Para sites que exigem login, você pode enviar um screenshot da tela."
+          }
+        },
         {
           "@type": "Question",
           "name": "O LumeUX copia o backend do site?",
@@ -118,7 +147,7 @@
           "name": "Qual é a qualidade do código exportado?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "O código é gerado com componentes separados, design tokens nomeados e estrutura pronta para evoluir. Não é um zip genérico — é uma base de projeto real."
+            "text": "O código é gerado com componentes separados, design tokens nomeados e estrutura pronta para evoluir. Não é um zip genérico. é uma base de projeto real."
           }
         },
         {
@@ -136,6 +165,89 @@
             "@type": "Answer",
             "text": "Sim. Todos os projetos ficam disponíveis no Studio para revisitar, ajustar e reexportar a qualquer momento dentro do seu plano."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto tempo leva para clonar um site?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Em média menos de 2 minutos. O processo é totalmente automático: você cola a URL e o LumeUX entrega o frontend clonado pronto para exportar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "É legal usar o LumeUX para clonar sites?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O LumeUX é uma ferramenta de inspiração e desenvolvimento para criar projetos próprios a partir de referências visuais. Não reproduzimos conteúdo protegido por direitos autorais de terceiros, e cada usuário é responsável pelo uso que faz do código exportado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O LumeUX funciona com landing pages, e-commerces e portfólios?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. O LumeUX funciona com qualquer página pública: landing pages, portfólios, e-commerces, blogs e dashboards. Quanto mais pública e acessível a página, mais precisa é a leitura visual."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Qual é a diferença entre o LumeUX e o Webflow ou o Figma?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O LumeUX não é um editor visual: é um clonador de interfaces com IA. Você traz qualquer site de referência e recebe código editável pronto. Webflow e Figma são ferramentas de criação; o LumeUX é o ponto de partida para não começar do zero."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Posso exportar o clone para Figma?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No plano Pro e Agência, o LumeUX gera tokens de design compatíveis com Figma. O export direto para arquivo .fig está no roadmap."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <!-- JSON-LD: WebSite -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "LumeUX",
+      "url": "https://lumeux.pro",
+      "description": "Clone qualquer site com IA e exporte o frontend em React, Next.js ou HTML/CSS editável.",
+      "inLanguage": "pt-BR"
+    }
+    </script>
+
+    <!-- JSON-LD: HowTo, aparece como rich result no Google -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "Como clonar qualquer site com o LumeUX",
+      "description": "Clone qualquer site público e exporte o frontend editável em React, Next.js ou HTML/CSS em 3 passos simples.",
+      "totalTime": "PT2M",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Cole a URL ou envie um screenshot",
+          "text": "Insira a URL de qualquer site público ou carregue um screenshot. O LumeUX aceita qualquer referência visual de interface."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "A IA analisa e revela a estrutura",
+          "text": "O LumeUX identifica automaticamente hierarquia, grid, cores, tipografia, assets e componentes do site a ser clonado."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Exporte o código editável",
+          "text": "Baixe o clone em React + Tailwind, Next.js 14 ou HTML/CSS puro, com componentes separados e tokens de design nomeados."
         }
       ]
     }

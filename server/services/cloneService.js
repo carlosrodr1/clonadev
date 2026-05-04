@@ -29,18 +29,27 @@ export async function getCloneJob(id) {
 
 // ── Criação ───────────────────────────────────────────────
 export async function createCloneJob(payload = {}, userId = null) {
-  const url = normalizeUrl(payload.url)
+  const sourceType = payload.sourceType === 'screenshot' ? 'screenshot' : 'url'
+  const screenshot = sourceType === 'screenshot' ? normalizeScreenshot(payload.screenshot) : null
+  const url = sourceType === 'screenshot'
+    ? `screenshot://${encodeURIComponent(screenshot.name)}`
+    : normalizeUrl(payload.url)
   const framework = payload.framework || 'React + Tailwind'
   const depth = payload.depth || 'Página + assets'
   const fidelity = Number(payload.fidelity || 4)
-  const hostname = new URL(url).hostname.replace(/^www\./, '')
+  const hostname = sourceType === 'screenshot'
+    ? 'screenshot-enviado'
+    : new URL(url).hostname.replace(/^www\./, '')
+  const name = sourceType === 'screenshot'
+    ? screenshot.name.replace(/\.[^.]+$/, '') || 'Screenshot enviado'
+    : hostname
   const score = Math.min(98, 78 + fidelity * 4)
 
   const row = {
     user_id: userId,
     url,
     hostname,
-    name: hostname,
+    name,
     framework,
     depth,
     fidelity,
@@ -52,6 +61,12 @@ export async function createCloneJob(payload = {}, userId = null) {
       assets: bounded(hostname.length * 2, 10, 34),
       estimatedSeconds: bounded(hostname.length * 4, 28, 58),
       visualScore: score,
+      sourceType,
+      screenshot: screenshot ? {
+        name: screenshot.name,
+        type: screenshot.type,
+        size: screenshot.size,
+      } : null,
     },
     pipeline: [
       { key: 'capture', label: 'Captura', status: 'done' },
@@ -126,9 +141,28 @@ function mapJob(row) {
 }
 
 function normalizeUrl(value) {
-  if (!value || typeof value !== 'string') return 'https://uxpilot.ai/'
+  if (!value || typeof value !== 'string') throw new Error('Informe a URL do site de referencia.')
   const withProtocol = value.startsWith('http') ? value : `https://${value}`
   return new URL(withProtocol).toString()
+}
+
+function normalizeScreenshot(value) {
+  if (!value || typeof value !== 'object') {
+    throw new Error('Envie um screenshot vÃ¡lido.')
+  }
+
+  const name = typeof value.name === 'string' && value.name.trim()
+    ? value.name.trim().slice(0, 120)
+    : 'screenshot.png'
+  const type = typeof value.type === 'string' ? value.type : ''
+  const size = Number(value.size || 0)
+  const dataUrl = typeof value.dataUrl === 'string' ? value.dataUrl : ''
+
+  if (!type.startsWith('image/')) throw new Error('O screenshot precisa ser uma imagem.')
+  if (size <= 0 || size > 4 * 1024 * 1024) throw new Error('Use uma imagem de ate 4 MB.')
+  if (!dataUrl.startsWith('data:image/')) throw new Error('Screenshot invÃ¡lido.')
+
+  return { name, type, size }
 }
 
 function bounded(seed, min, max) {

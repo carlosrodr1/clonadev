@@ -1,5 +1,5 @@
 import React from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import { loginWithGoogle } from './lib/auth.js'
@@ -71,8 +71,15 @@ function Root() {
   )
 }
 
-createRoot(document.getElementById('root')).render(
+const rootElement = document.getElementById('root')
+const app = (
   <React.StrictMode>
     <Root />
-  </React.StrictMode>,
+  </React.StrictMode>
 )
+
+if (rootElement.hasChildNodes()) {
+  hydrateRoot(rootElement, app)
+} else {
+  createRoot(rootElement).render(app)
+}

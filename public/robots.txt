@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
-Sitemap: https://clonepilot.com/sitemap.xml
+Sitemap: https://lumeux.pro/sitemap.xml
